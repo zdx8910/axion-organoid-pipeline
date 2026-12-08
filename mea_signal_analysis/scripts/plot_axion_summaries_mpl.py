@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 from typing import Dict, List
 
@@ -46,7 +47,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--top-n-electrodes", type=int, default=30, help="Top N electrodes for bar chart")
     parser.add_argument("--dpi", type=int, default=240, help="PNG DPI")
     parser.add_argument("--annotate-heatmap", action="store_true", help="Annotate heatmap cells with firing rates")
-    parser.add_argument("--font-dir", help="Directory containing .ttf fonts (e.g. canvas-design/canvas-fonts)")
+    parser.add_argument("--font-dir", help="Directory containing .ttf fonts (Instrument Sans). Can also be set with MEA_FONT_DIR.")
     return parser.parse_args()
 
 
@@ -71,9 +72,8 @@ def setup_canvas_typography(font_dir: str | None) -> None:
         candidates.append(Path(font_dir))
     candidates.extend(
         [
+            *([Path(os.environ["MEA_FONT_DIR"])] if os.environ.get("MEA_FONT_DIR") else []),
             Path(__file__).resolve().parents[2] / "canvas-fonts",
-            Path(r/path/to/canvas-fonts),
-            Path("/mnt/c/Users/Daniel/Downloads/canvas-design/canvas-fonts"),
         ]
     )
 
