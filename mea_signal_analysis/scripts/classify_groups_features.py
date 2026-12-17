@@ -13,6 +13,7 @@ from typing import Dict, List, Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _figure_style import save_figure
 
 try:
     from sklearn.decomposition import PCA
@@ -303,7 +304,7 @@ def main() -> None:
     ax.set_title("PCA of standardised MEA feature matrix")
     ax.legend(frameon=False)
     ax.grid(alpha=0.2, linestyle="--")
-    fig.savefig(pca_path, dpi=220, bbox_inches="tight", facecolor="white")
+    save_figure(fig, pca_path, dpi=220, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     top_bar = (
@@ -316,7 +317,7 @@ def main() -> None:
     ax.barh(top_bar["feature"], top_bar["importance"], color="#35608d")
     ax.set_xlabel("Permutation importance")
     ax.set_title("Top random-forest features")
-    fig.savefig(bar_path, dpi=220, bbox_inches="tight", facecolor="white")
+    save_figure(fig, bar_path, dpi=220, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     metadata = {

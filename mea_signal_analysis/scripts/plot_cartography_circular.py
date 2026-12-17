@@ -16,6 +16,7 @@ from matplotlib.patches import PathPatch
 
 from _cartography import ROLE_COLORS, ROLE_ORDER, role_sort_key
 from axion_layouts import parse_channel_id, well_sort_key
+from _figure_style import save_figure
 
 
 def parse_args() -> argparse.Namespace:
@@ -171,7 +172,7 @@ def main() -> None:
                 ax.axis("off")
 
             fig.suptitle(f"{well} | {method}", fontsize=14)
-            fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+            save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
             plt.close(fig)
             print(f"Wrote: {out_path}")
 

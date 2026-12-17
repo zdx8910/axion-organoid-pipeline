@@ -108,8 +108,13 @@ def load_connectivity(
     df["well"] = df["well"].str.upper()
     if respect_kept and "kept" in df.columns:
         kept = df["kept"].astype(str).str.strip().str.lower().isin({"1", "true", "yes", "y"})
-        if kept.any():
-            df = df[kept].copy()
+        df = df[kept].copy()
+        if df.empty:
+            raise ValueError(
+                "No edges passed the significance threshold (kept==True) in "
+                f"{path.name}; refusing to fall back to unthresholded edges. "
+                "Pass --ignore-kept to analyse all edges deliberately."
+            )
     df["weight_numeric"] = pd.to_numeric(df["weight"], errors="coerce")
     df = df[df["weight_numeric"].notna() & (df["weight_numeric"] > 0)].copy()
     if methods is not None:

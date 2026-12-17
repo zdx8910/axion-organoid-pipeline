@@ -11,6 +11,7 @@ import pandas as pd
 import seaborn as sns
 
 from _advanced_topology import canonical_prefix, sanitize_token
+from _figure_style import save_figure
 
 
 CLASS_COLORS = {"short_range": "#2c7fb8", "mid_range": "#9e9e9e", "long_range": "#d95f0e", "unknown": "#cccccc"}
@@ -68,7 +69,7 @@ def main() -> None:
         for spine in ax.spines.values():
             spine.set_visible(False)
         out_path = output_dir / f"{prefix}_{sanitize_token(recording_id)}_{sanitize_token(well)}_{sanitize_token(method)}_spatial_edges.png"
-        fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+        save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
         plt.close(fig)
         print(f"Wrote: {out_path}")
 
@@ -83,7 +84,7 @@ def main() -> None:
             ax.set_xlabel("")
             ax.set_ylabel("Value")
             out_path = output_dir / f"{prefix}_short_long_metric_comparison.png"
-            fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+            save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
             plt.close(fig)
             print(f"Wrote: {out_path}")
 

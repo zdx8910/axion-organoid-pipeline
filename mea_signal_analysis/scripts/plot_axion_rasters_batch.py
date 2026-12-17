@@ -12,6 +12,7 @@ from typing import Dict, Iterable, List, Tuple
 
 import matplotlib.pyplot as plt
 from matplotlib.font_manager import fontManager
+from _figure_style import save_figure
 
 
 TIME_ALIASES = ["time (s)", "time", "timestamp", "spike time", "spiketime", "time_s"]
@@ -196,7 +197,7 @@ def render_raster(
     fig.tight_layout(rect=(0.04, 0.05, 0.995, 0.93))
 
     output_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_png, dpi=dpi, bbox_inches="tight", facecolor=fig.get_facecolor())
+    save_figure(fig, output_png, dpi=dpi, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close(fig)
 
     return {

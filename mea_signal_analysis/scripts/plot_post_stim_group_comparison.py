@@ -10,6 +10,7 @@ from typing import Dict, List
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+from _figure_style import save_figure
 
 
 def parse_args() -> argparse.Namespace:
@@ -59,7 +60,7 @@ def plot_trend(df: pd.DataFrame, metric: str, out: Path, z_thr: float, dpi: int)
     ax.grid(alpha=0.25)
     ax.legend(loc="best")
     fig.tight_layout()
-    fig.savefig(out, dpi=dpi, bbox_inches="tight")
+    save_figure(fig, out, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -75,7 +76,7 @@ def plot_distribution(df: pd.DataFrame, metric: str, out: Path, dpi: int) -> Non
     ax.set_xlabel("")
     ax.grid(axis="y", alpha=0.25)
     fig.tight_layout()
-    fig.savefig(out, dpi=dpi, bbox_inches="tight")
+    save_figure(fig, out, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -115,7 +116,7 @@ def plot_scatter(df: pd.DataFrame, out: Path, z_thr: float, dpi: int) -> pd.Data
     ax.grid(alpha=0.25)
     ax.legend(loc="best")
     fig.tight_layout()
-    fig.savefig(out, dpi=dpi, bbox_inches="tight")
+    save_figure(fig, out, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
 
     return d

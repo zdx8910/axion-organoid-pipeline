@@ -52,7 +52,7 @@ rows.
 
 **Stage 3 — Functional connectivity.** Three methods, all writing a shared edge schema (`recording_id`, `div`, `well`, `source`, `target`, `method`, `weight`). STTC additionally produces `p_value`, `null_threshold`, `kept`, with optional Benjamini–Hochberg FDR.
 
-**Stage 4 — Network properties.** Weighted BCT metrics on within-well graphs: node-level (degree, strength, clustering, betweenness, local efficiency, participation, within-module Z, cartography role, hub score), edge-level (weight), graph-level (density, characteristic path length, global efficiency, mean clustering, modularity Q with consensus Louvain, n_modules, small-world sigma/omega, effective rank, NMF rank). Weighted shortest-path metrics use `D = 1/W`. If a Stage 3 edge table contains `kept`, Stage 4 filters to `kept == True`. The older heuristic topology panel also emits per-well network structure labels, and `classify_network_from_topology.py` summarizes those labels into recording/DIV/method-level network classifications. These labels are heuristic descriptors for exploration, not established network classes.
+**Stage 4 — Network properties.** Weighted BCT metrics on within-well graphs: node-level (degree, strength, clustering, betweenness, local efficiency, participation, within-module Z, cartography role, hub score), edge-level (weight), graph-level (density, characteristic path length, global efficiency, mean clustering, modularity Q with consensus Louvain, n_modules, small-world sigma/omega, effective rank, NMF rank). Weighted shortest-path metrics use `D = 1/W`. If a Stage 3 edge table contains `kept`, Stage 4 filters to `kept == True` unconditionally; when no edges pass the null threshold the loaders raise a clear `ValueError` (topology instead emits zero-edge rows) rather than falling back to unthresholded edges — use `--ignore-kept` where offered for a deliberate unthresholded analysis. The older heuristic topology panel also emits per-well network structure labels, and `classify_network_from_topology.py` summarizes those labels into recording/DIV/method-level network classifications. These labels are heuristic descriptors for exploration, not established network classes.
 
 **Stage 5 — Age & group comparisons.** Longitudinal trajectories and deep-dive panels; developmental raincloud panels (C–H) and network raincloud panels (J–M); node-cartography spatial, circular, and role-trajectory figures; per-DIV non-parametric group statistics; predictive feature selection via classification.
 
@@ -94,6 +94,8 @@ python scripts/plot_robustness.py --robustness-csv outputs/stage7/DIV21_robustne
 ```
 
 Stage 7 outputs include Watts-Strogatz rewiring reference curves, node-level controllability tables, structure-function coupling summaries, local/global joined metrics with within-DIV z-scores, node-removal robustness curves, metadata JSON sidecars, and PNG panels.
+
+**Vector figure output.** All plotting scripts save figures through `save_figure()` in `scripts/_figure_style.py`. By default only PNG is written. Set `MEA_FIG_FORMATS=png,svg,pdf` in the environment to also emit editable SVG and PDF siblings beside every PNG (use for publication figures; leave unset for routine per-recording diagnostics, which would otherwise triple the file count).
 
 ## Guardrails
 

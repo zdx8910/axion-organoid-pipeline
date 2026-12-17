@@ -31,6 +31,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
+from _figure_style import save_figure
 
 
 # ---------------------------------------------------------------------------
@@ -158,7 +159,7 @@ def fig1_trajectory_4panel(named_wells, real_wells, all_divs, wcolor, out_dir, p
 
     plt.tight_layout()
     out = os.path.join(out_dir, f"{prefix}_trajectory_4panel.png")
-    fig.savefig(out, dpi=150, bbox_inches="tight")
+    save_figure(fig, out, dpi=150, bbox_inches="tight")
     plt.close(fig)
     print(f"Saved: {out}")
 
@@ -194,7 +195,7 @@ def fig2_firing_heatmap(named_wells, real_wells, all_divs, out_dir, prefix):
 
     fig2.tight_layout()
     out = os.path.join(out_dir, f"{prefix}_firing_heatmap.png")
-    fig2.savefig(out, dpi=150, bbox_inches="tight")
+    save_figure(fig2, out, dpi=150, bbox_inches="tight")
     plt.close(fig2)
     print(f"Saved: {out}")
 
@@ -242,7 +243,7 @@ def fig3_recruitment_cv(named_wells, real_wells, all_divs, wcolor, out_dir, pref
 
     fig3.tight_layout()
     out = os.path.join(out_dir, f"{prefix}_recruitment_cv.png")
-    fig3.savefig(out, dpi=150, bbox_inches="tight")
+    save_figure(fig3, out, dpi=150, bbox_inches="tight")
     plt.close(fig3)
     print(f"Saved: {out}")
 
@@ -300,7 +301,7 @@ def fig4_channel_violin(chan_rows, out_dir, prefix):
 
     fig4.tight_layout()
     out = os.path.join(out_dir, f"{prefix}_channel_violin.png")
-    fig4.savefig(out, dpi=150, bbox_inches="tight")
+    save_figure(fig4, out, dpi=150, bbox_inches="tight")
     plt.close(fig4)
     print(f"Saved: {out}")
 
@@ -349,7 +350,7 @@ def fig5_maturation_index(named_wells, out_dir, prefix):
 
     fig5.tight_layout()
     out = os.path.join(out_dir, f"{prefix}_composite_index.png")
-    fig5.savefig(out, dpi=150, bbox_inches="tight")
+    save_figure(fig5, out, dpi=150, bbox_inches="tight")
     plt.close(fig5)
     print(f"Saved: {out}")
 

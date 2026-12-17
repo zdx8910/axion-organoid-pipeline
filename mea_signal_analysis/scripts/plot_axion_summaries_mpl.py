@@ -13,6 +13,7 @@ import pandas as pd
 import seaborn as sns
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.font_manager import FontProperties, fontManager
+from _figure_style import save_figure
 
 
 CONDITION_ORDER = ["baseline", "stimulation", "post"]
@@ -169,7 +170,7 @@ def save_condition_heatmaps(well_df: pd.DataFrame, output_dir: Path, prefix: str
     )
     fig.tight_layout()
     out = output_dir / f"{prefix}_condition_heatmaps.png"
-    fig.savefig(out, dpi=dpi, bbox_inches="tight")
+    save_figure(fig, out, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote: {out}")
 
@@ -226,7 +227,7 @@ def save_condition_distribution(well_df: pd.DataFrame, output_dir: Path, prefix:
     ax.spines["right"].set_visible(False)
     fig.tight_layout()
     out = output_dir / f"{prefix}_condition_distribution.png"
-    fig.savefig(out, dpi=dpi, bbox_inches="tight")
+    save_figure(fig, out, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote: {out}")
 
@@ -265,7 +266,7 @@ def save_top_electrodes(channel_df: pd.DataFrame, output_dir: Path, prefix: str,
     ax.tick_params(axis="y", labelsize=9)
     fig.tight_layout()
     out = output_dir / f"{prefix}_top_electrodes.png"
-    fig.savefig(out, dpi=dpi, bbox_inches="tight")
+    save_figure(fig, out, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote: {out}")
 

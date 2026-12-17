@@ -11,6 +11,7 @@ import pandas as pd
 import seaborn as sns
 
 from _advanced_topology import canonical_prefix
+from _figure_style import save_figure
 
 
 def parse_args() -> argparse.Namespace:
@@ -53,7 +54,7 @@ def main() -> None:
         if metric == "small_world_omega":
             ax.axhline(0.0, color="#555555", linestyle="--", linewidth=1)
     out_path = output_dir / f"{prefix}_topology_sweep_panels.png"
-    fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+    save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote: {out_path}")
 

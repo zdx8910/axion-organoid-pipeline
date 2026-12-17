@@ -30,6 +30,7 @@ class PlateLayout:
 
 PLATE_LAYOUTS: Dict[int, PlateLayout] = {
     6: PlateLayout("CytoView MEA 6", 6, 2, 3, electrodes_per_well=64),
+    12: PlateLayout("CytoView MEA 12", 12, 3, 4, electrodes_per_well=64),
     24: PlateLayout("CytoView MEA 24", 24, 4, 6),
     48: PlateLayout("CytoView MEA 48", 48, 6, 8),
     96: PlateLayout("CytoView MEA 96", 96, 8, 12),

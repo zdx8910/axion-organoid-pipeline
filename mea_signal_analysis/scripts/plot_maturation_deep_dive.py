@@ -29,6 +29,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 import matplotlib.patches as mpatches
+from _figure_style import save_figure
 
 
 # ---------------------------------------------------------------------------
@@ -524,7 +525,7 @@ def main():
 
     # ── Save figure ───────────────────────────────────────────────────────
     fig_path = os.path.join(args.output_dir, f"{args.prefix}_deep_dive_8panel.png")
-    fig.savefig(fig_path, dpi=180, bbox_inches="tight", facecolor="white")
+    save_figure(fig, fig_path, dpi=180, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"Saved: {fig_path}")
 
