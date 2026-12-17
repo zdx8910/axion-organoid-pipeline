@@ -21,6 +21,7 @@ from matplotlib.patches import Rectangle
 
 from axion_layouts import ELECTRODE_ALIASES, TIME_ALIASES, WELL_ALIASES, channel_to_xy, infer_channel_grid_size, infer_well_from_electrode, parse_channel_id, resolve_column, try_parse_float, well_sort_key
 from plot_connectivity_network import collect_channel_tokens, compute_degrees, normalize_edges
+from _figure_style import save_figure
 
 
 OKABE_ITO = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#000000"]
@@ -172,7 +173,7 @@ def save_both(fig: plt.Figure, out_dir: Path, stem: str, dpi: int) -> List[str]:
     outputs = []
     for ext in ("png", "svg"):
         path = out_dir / f"{stem}.{ext}"
-        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+        save_figure(fig, path, dpi=dpi, bbox_inches="tight")
         outputs.append(str(path))
         print(f"Wrote: {path}")
     plt.close(fig)

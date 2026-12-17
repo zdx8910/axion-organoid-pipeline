@@ -12,6 +12,7 @@ import pandas as pd
 
 from axion_layouts import well_sort_key
 from _cartography import ROLE_COLORS
+from _figure_style import save_figure
 
 
 GRAPH_METRICS = [
@@ -96,7 +97,7 @@ def save_method_trajectories(graph_df: pd.DataFrame, output_dir: Path, prefix: s
             )
         fig.subplots_adjust(top=0.93, hspace=0.42)
         out_path = output_dir / f"{prefix}_{method}_network_trajectories.png"
-        fig.savefig(out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
+        save_figure(fig, out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
         plt.close(fig)
         print(f"Wrote: {out_path}")
 
@@ -133,7 +134,7 @@ def save_method_heatmaps(graph_df: pd.DataFrame, output_dir: Path, prefix: str, 
             plt.colorbar(im, ax=ax, shrink=0.85)
 
         out_path = output_dir / f"{prefix}_{method}_network_heatmaps.png"
-        fig.savefig(out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
+        save_figure(fig, out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
         plt.close(fig)
         print(f"Wrote: {out_path}")
 
@@ -184,7 +185,7 @@ def save_cartography_scatter(node_df: pd.DataFrame, output_dir: Path, prefix: st
         ax.legend(frameon=False, loc="best", fontsize=9)
 
         out_path = output_dir / f"{prefix}_{method}_cartography_latest.png"
-        fig.savefig(out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
+        save_figure(fig, out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
         plt.close(fig)
         print(f"Wrote: {out_path}")
 

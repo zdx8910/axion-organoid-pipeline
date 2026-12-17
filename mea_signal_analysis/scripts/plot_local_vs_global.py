@@ -11,6 +11,7 @@ import pandas as pd
 import seaborn as sns
 
 from _advanced_topology import canonical_prefix
+from _figure_style import save_figure
 
 
 def parse_args() -> argparse.Namespace:
@@ -56,7 +57,7 @@ def main() -> None:
     scatter(axes[2, 0], df, "modularity_Q", "short_range_density" if "short_range_density" in df.columns else "short_range_segregation_index")
     scatter(axes[2, 1], df, "global_efficiency", "long_range_density" if "long_range_density" in df.columns else "long_range_integration_index")
     out_path = output_dir / f"{prefix}_local_vs_global.png"
-    fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+    save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote: {out_path}")
 

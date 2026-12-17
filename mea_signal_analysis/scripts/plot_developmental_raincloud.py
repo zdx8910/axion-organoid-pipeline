@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from _raincloud import draw_raincloud_panel, make_div_palette, nan_qc_rows, panel_stats_rows, parse_div_order
+from _figure_style import save_figure
 
 
 PANEL_SPECS = [
@@ -84,8 +85,8 @@ def main() -> None:
     png_path = output_dir / f"{prefix}_developmental_raincloud.png"
     svg_path = output_dir / f"{prefix}_developmental_raincloud.svg"
     stats_path = output_dir / f"{prefix}_developmental_raincloud_stats.csv"
-    fig.savefig(png_path, dpi=int(args.dpi), facecolor="white")
-    fig.savefig(svg_path, facecolor="white")
+    save_figure(fig, png_path, dpi=int(args.dpi), facecolor="white")
+    save_figure(fig, svg_path, facecolor="white")
     plt.close(fig)
 
     pd.DataFrame(all_stats_rows).to_csv(stats_path, index=False)

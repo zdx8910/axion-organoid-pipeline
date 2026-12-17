@@ -15,6 +15,7 @@ from matplotlib.colors import Normalize
 from matplotlib import colormaps
 
 from axion_layouts import channel_to_xy, generate_grid_channel_ids, infer_channel_grid_size, parse_channel_id
+from _figure_style import save_figure
 
 
 def parse_args() -> argparse.Namespace:
@@ -265,7 +266,7 @@ def main() -> None:
         leg.plot([0.08, 0.25], [y, y], color=rgba, linewidth=edge_width_palette[i])
         leg.text(0.30, y, f"{lo:.3f} - {hi:.3f}", fontsize=11, va="center")
 
-    fig.savefig(output_path, dpi=args.dpi, bbox_inches="tight", facecolor=fig.get_facecolor())
+    save_figure(fig, output_path, dpi=args.dpi, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close(fig)
     print(f"Wrote: {output_path}")
     print(f"Edges plotted: {len(edges)}")

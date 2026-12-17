@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from _raincloud import draw_raincloud_panel, make_div_palette, nan_qc_rows, panel_stats_rows, parse_div_order
+from _figure_style import save_figure
 
 
 PANEL_SPECS = [
@@ -142,8 +143,8 @@ def main() -> None:
                 show_xlabel=panel_letter in {"L", "M"},
             )
 
-        fig.savefig(png_path, dpi=int(args.dpi), facecolor="white")
-        fig.savefig(svg_path, facecolor="white")
+        save_figure(fig, png_path, dpi=int(args.dpi), facecolor="white")
+        save_figure(fig, svg_path, facecolor="white")
         plt.close(fig)
 
         stats_df = pd.DataFrame(all_stats_rows)

@@ -15,6 +15,7 @@ from matplotlib.lines import Line2D
 
 from _cartography import ROLE_COLORS, ROLE_ORDER, role_display_name, role_sort_key
 from axion_layouts import channel_to_xy, extract_div_number, parse_channel_id, well_sort_key
+from _figure_style import save_figure
 
 
 def parse_args() -> argparse.Namespace:
@@ -151,7 +152,7 @@ def main() -> None:
                 ]
                 ax.legend(handles=legend_handles, frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
             ax.set_title(f"{recording_id} | {well} | {method}")
-            fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+            save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
             plt.close(fig)
             print(f"Wrote: {out_path}")
 

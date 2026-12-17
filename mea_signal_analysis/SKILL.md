@@ -1,12 +1,12 @@
 ---
 name: mea-signal-analysis
-description: Five-stage analysis pipeline for Axion Maestro / AxIS Navigator MEA spike-export CSVs. Computes QC, firing-rate and burst summaries, within-well functional connectivity (coincidence, cross-correlation, STTC), BCT network metrics with node cartography, and longitudinal / group comparisons across DIVs on 6- to 96-well CytoView plates.
+description: "Seven-stage analysis pipeline (LINDA-MEA) for Axion Maestro / AxIS Navigator MEA spike-export CSVs. Computes QC, firing-rate and burst summaries, within-well functional connectivity (coincidence, cross-correlation, STTC), BCT network metrics with node cartography, longitudinal / group comparisons across DIVs, and advanced topology extensions on 6- to 96-well CytoView plates."
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
-# MEA Signal Analysis (CSV-First)
+# LINDA-MEA: MEA Signal Analysis (CSV-First)
 
-CSV-first, deterministic pipeline for Axion spike exports. Every stage writes explicit tables so later stages can be rerun without mutating earlier outputs.
+CSV-first, deterministic pipeline for Axion spike exports. Every stage writes explicit tables so later stages can be rerun without mutating earlier outputs. This is the pipeline that the methods paper describes as LINDA-MEA. The paper uses STTC at the defaults of `compute_connectivity_sttc.py` as its connectivity measure: lag 50 ms, 100 circular-shift surrogates, per-pair alpha 0.01, at least 50 spikes per electrode.
 
 Install first:
 
@@ -48,11 +48,11 @@ rows.
 
 **Stage 1 — Load & QC.** Parse Axion spike CSVs into channel- and well-level summaries with QC flags (`qc_low_active_channels`, `qc_short_duration`, `qc_outlier_rate`, `qc_status`, `qc_reasons`). Column aliases for time, electrode, and well are auto-mapped. Plate layouts from 6-well through 96-well CytoView are supported. Channel summaries can be rendered as Axion-geometry electrode firing-rate heatmaps with `plot_electrode_firing_heatmaps.py`.
 
-**Stage 2 — Network bursts.** Pool spikes across active electrodes per well; apply a Bakkum-style `ISI_N` threshold in log space. Outputs burst events plus per-well burst summary (rate, duration, channel recruitment, fraction in bursts, CV of inter-burst interval).
+**Stage 2 — Network bursts.** Pool spikes across active electrodes per well; apply a Bakkum-style `ISI_N` rule (N = 10) in log space. In this version the limit is the 0.1 quantile of log `ISI_N` within each well-recording (`--isi-n-threshold-quantile`), so it is relative to that recording's own firing: the densest tenth of the 10-spike windows is marked whether or not the spikes are grouped. On random spike trains at high pooled rates it reports bursts, and it can shorten real ones. Report the rule and its quantile, compare burst rate, duration and recruitment across recordings with that in mind, and run the same detector on random trains with the same spike counts before interpreting burst counts in fast-firing wells. `detect_bursts_isi_threshold.py` applies AxIS-style criteria instead. By default it counts the participation percentage against the electrodes that have spikes; `--total-electrodes` set to the electrodes per well (64 on a 6-well CytoView plate) counts it against all electrodes, which is what matched the Neural Metric Tool exports in the paper's data. Outputs burst events plus per-well burst summary (rate, duration, channel recruitment, fraction in bursts, CV of inter-burst interval).
 
 **Stage 3 — Functional connectivity.** Three methods, all writing a shared edge schema (`recording_id`, `div`, `well`, `source`, `target`, `method`, `weight`). STTC additionally produces `p_value`, `null_threshold`, `kept`, with optional Benjamini–Hochberg FDR.
 
-**Stage 4 — Network properties.** Weighted BCT metrics on within-well graphs: node-level (degree, strength, clustering, betweenness, local efficiency, participation, within-module Z, cartography role, hub score), edge-level (weight), graph-level (density, characteristic path length, global efficiency, mean clustering, modularity Q with consensus Louvain, n_modules, small-world sigma/omega, effective rank, NMF rank). Weighted shortest-path metrics use `D = 1/W`. If a Stage 3 edge table contains `kept`, Stage 4 filters to `kept == True`. The older heuristic topology panel also emits per-well network structure labels, and `classify_network_from_topology.py` summarizes those labels into recording/DIV/method-level network classifications.
+**Stage 4 — Network properties.** Weighted BCT metrics on within-well graphs: node-level (degree, strength, clustering, betweenness, local efficiency, participation, within-module Z, cartography role, hub score), edge-level (weight), graph-level (density, characteristic path length, global efficiency, mean clustering, modularity Q with consensus Louvain, n_modules, small-world sigma/omega, effective rank, NMF rank). Weighted shortest-path metrics use `D = 1/W`. If a Stage 3 edge table contains `kept`, Stage 4 filters to `kept == True` unconditionally; when no edges pass the null threshold the loaders raise a clear `ValueError` (topology instead emits zero-edge rows) rather than falling back to unthresholded edges — use `--ignore-kept` where offered for a deliberate unthresholded analysis. The older heuristic topology panel also emits per-well network structure labels, and `classify_network_from_topology.py` summarizes those labels into recording/DIV/method-level network classifications. These labels are heuristic descriptors for exploration, not established network classes.
 
 **Stage 5 — Age & group comparisons.** Longitudinal trajectories and deep-dive panels; developmental raincloud panels (C–H) and network raincloud panels (J–M); node-cartography spatial, circular, and role-trajectory figures; per-DIV non-parametric group statistics; predictive feature selection via classification.
 
@@ -95,6 +95,8 @@ python scripts/plot_robustness.py --robustness-csv outputs/stage7/DIV21_robustne
 
 Stage 7 outputs include Watts-Strogatz rewiring reference curves, node-level controllability tables, structure-function coupling summaries, local/global joined metrics with within-DIV z-scores, node-removal robustness curves, metadata JSON sidecars, and PNG panels.
 
+**Vector figure output.** All plotting scripts save figures through `save_figure()` in `scripts/_figure_style.py`. By default only PNG is written. Set `MEA_FIG_FORMATS=png,svg,pdf` in the environment to also emit editable SVG and PDF siblings beside every PNG (use for publication figures; leave unset for routine per-recording diagnostics, which would otherwise triple the file count).
+
 ## Guardrails
 
 - Seed every RNG call from a CLI flag for deterministic outputs.
@@ -109,8 +111,18 @@ Stage 7 outputs include Watts-Strogatz rewiring reference curves, node-level con
 - Report sensitivity to threshold/density, window size, and STTC lag; sparse or disconnected graphs can make global metrics unstable.
 - Use multiple-comparison correction for group tests and avoid overclaiming synchronized/seizure-like candidate windows.
 - Launch long STTC, surrogate, batch, and full-pipeline jobs detached with logs redirected; for folders of CSVs, prefer `--recording-jobs 10 --sttc-n-jobs 1` on a powerful CPU; add `--progress-window` only when the user wants real-time visual progress AND a desktop display is available (it opens a tkinter window and fails headless). After launch, end the turn. Later inspect `run_status.json` and small summaries before reading any large log or result table.
+- Small-world sigma/omega use 10 degree-preserving random and 10 lattice references per graph by default (`--n-null-networks`). On dense graphs (density near 1) rewiring changes little, so sigma stays near 1 and omega near 0 whatever the wiring. Do not report small-world organization from these indices on dense STTC graphs.
+- Cartography roles depend on the detected modules. When consensus Louvain returns a single module, every participation coefficient is 0 and every node is labelled ultra-peripheral. Check `n_modules` before interpreting roles, and do not call nodes hubs from `hub_score` alone.
+- STTC edge rule: with 100 surrogates, a pair above the interpolated 99th percentile of its own surrogates passes for about 2 of 101 independent pairs (about 2%). Describe `alpha = 0.01` as a nominal label, and use `--bh-fdr` when a corrected edge set is needed.
+- Firing rate per electrode is its spike count divided by the time between that electrode's own first and last spike, not by the recording length. State this definition with any rate; an electrode with few, closely spaced spikes gets a high rate.
+- No script fits repeated-measures models. `compare_groups_statistics.py` runs per-DIV non-parametric group tests only. For recordings of the same wells over time, fit mixed-effects models (random intercept per well) outside the pipeline and save that code next to its output. The same holds for weight-shuffled or size-matched reference models of effective rank.
+- Wells of one plate and one differentiation batch are repeated measures of one preparation, not independent replicates.
+- NMF rank can differ between package versions and is exploratory; the LINDA-MEA paper does not use it.
+- Validated configuration: the LINDA-MEA paper tested one 6-well CytoView plate with 64 electrodes per well. Other plate layouts parse, but were not validated there.
 
 ## Topology Paper Pipeline
+
+This is a separate, earlier workflow, kept for reference. It is not the analysis of the LINDA-MEA methods paper, which uses the Stage 1 to 7 scripts above. Do not carry its settings (20 ms primary window, top-5% edges, small-world indices against ER and WS nulls, rich-club, power-law fits) into text about the LINDA-MEA paper.
 
 The bioRxiv-style topology paper workflow adds five scripts under `scripts/` and writes a CSV-first output tree for "Functional network topology of human brain organoids on multielectrode arrays: a graph-theoretic and motif-level characterization."
 
@@ -126,7 +138,7 @@ python scripts/run_topology_paper_pipeline.py --input-dir /path/to/spike_csvs --
 | `make_paper_figures.py` | Reads batch summaries, connectivity, graph, motif, and rich-club tables to create the four main paper figures plus a Delta-t sweep supplement. | `fig1_activity`, `fig2_connectivity`, `fig3_graph`, `fig4_motifs_richclub`, `figs1_dt_sweep` as PNG/SVG |
 | `run_topology_paper_pipeline.py` | Chains `run_all_mea_pipeline.py`, STTC connectivity at 5/10/20/50 ms, graph metrics at top-5% threshold, motif/rich-club analysis, figure generation, and manifest/QC summaries. | `batch/`, `connectivity/`, `graph/`, `motifs/`, `figures/`, `pipeline_manifest.json`, `topology_summary_table.csv`, `qc_flags.csv` |
 
-Methods text suitable for the paper: Spike-list CSVs were parsed into per-channel and per-well activity summaries using deterministic Axion column alias resolution, with wells retained for population-level analyses only when the existing QC summary labeled them as PASS. Functional connectivity was estimated within each well using the Spike-Time Tiling Coefficient (STTC; Cutts and Eglen, 2014) with a primary Delta-t of 20 ms and sensitivity runs at 5, 10, and 50 ms. Graphs were binarized by retaining the top 5% of positive STTC edges per well for the main topology analyses. Network metrics included degree distribution, power-law exponent and KS statistic, weighted clustering coefficient, characteristic path length, Louvain modularity, assortativity, node betweenness, hub flags, and small-world sigma/omega relative to matched Erdős-Rényi and Watts-Strogatz lattice nulls using fixed random seed 42. Because STTC is symmetric, motif analysis treated each thresholded network as an undirected functional graph and enumerated connected 3-node motifs plus undirected 4-node graphlets; motif z-scores and normalized rich-club coefficients were computed against degree-preserving rewiring nulls. All stochastic null models used explicit seeds, and all intermediate numerical results were written as tidy CSV files before figure generation.
+Write Methods text for any paper from the settings files (metadata JSON sidecars) and the tables of the run it describes, not from a template.
 
 ## Out of scope
 

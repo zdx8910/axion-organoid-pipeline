@@ -123,8 +123,13 @@ def load_connectivity(path: Path, method_filter: set[str] | None, well_filter: s
     df["target"] = df["target"].str.strip()
     if "kept" in df.columns:
         kept_mask = df["kept"].astype(str).str.strip().str.lower().isin({"1", "true", "yes"})
-        if kept_mask.any():
-            df = df[kept_mask].copy()
+        df = df[kept_mask].copy()
+        if df.empty:
+            raise ValueError(
+                f"No edges passed the significance threshold (kept==True) in {path.name}; "
+                "refusing to fall back to unthresholded edges. Drop the kept column upstream "
+                "only if an unthresholded analysis is intended."
+            )
     df["weight_numeric"] = pd.to_numeric(df["weight"], errors="coerce")
     df = df[df["weight_numeric"].notna()].copy()
     df = df[df["weight_numeric"] > 0].copy()

@@ -13,7 +13,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 import pandas as pd
 
-from _figure_style import apply_pub_style, load_phases, save_publication, shade_phases
+from _figure_style import apply_pub_style, load_phases, save_publication, shade_phases, save_figure
 
 
 DEFAULT_METRICS = [
@@ -90,7 +90,7 @@ def save_heatmaps(df: pd.DataFrame, metrics: List[str], output_dir: Path, prefix
             ax.set_xticklabels(pivot.columns, rotation=45, ha="right")
             fig.colorbar(im, ax=ax, shrink=0.85)
         out_path = output_dir / f"{prefix}_{method}_topology_heatmaps.png"
-        fig.savefig(out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
+        save_figure(fig, out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
         plt.close(fig)
         print(f"Wrote: {out_path}")
 
@@ -308,7 +308,7 @@ def save_hub_stability(df: pd.DataFrame, output_dir: Path, prefix: str, dpi: int
         ax.set_ylabel("Appearances as top hub")
         ax.tick_params(axis="x", rotation=60)
     out_path = output_dir / f"{prefix}_hub_stability.png"
-    fig.savefig(out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
+    save_figure(fig, out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"Wrote: {out_path}")
 

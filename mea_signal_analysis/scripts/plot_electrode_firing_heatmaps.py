@@ -15,6 +15,7 @@ import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.cm import ScalarMappable
 
+from _figure_style import save_figure
 from axion_layouts import (
     PLATE_LAYOUTS,
     channel_to_xy,
@@ -251,11 +252,11 @@ def draw_page(
     fig.text(0.01, 0.015, "Light gray electrodes were not observed in the channel summary.", fontsize=8, color="#5A544A")
 
     png_path = output_base.with_suffix(".png")
-    fig.savefig(png_path, dpi=dpi, bbox_inches="tight")
+    save_figure(fig, png_path, dpi=dpi, bbox_inches="tight")
     svg_path = None
     if write_svg:
         svg_path = output_base.with_suffix(".svg")
-        fig.savefig(svg_path, bbox_inches="tight")
+        save_figure(fig, svg_path, bbox_inches="tight")
     plt.close(fig)
     return png_path, svg_path
 

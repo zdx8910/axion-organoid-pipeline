@@ -11,6 +11,7 @@ import pandas as pd
 import seaborn as sns
 
 from _advanced_topology import canonical_prefix, sanitize_token
+from _figure_style import save_figure
 
 
 def parse_args() -> argparse.Namespace:
@@ -45,7 +46,7 @@ def main() -> None:
         axes[1].set_xlabel("Time (s)")
         axes[1].set_ylabel("State")
         out_path = output_dir / f"{prefix}_{sanitize_token(recording_id)}_{sanitize_token(well)}_sliding_window_states.png"
-        fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+        save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
         plt.close(fig)
         print(f"Wrote: {out_path}")
 
@@ -57,7 +58,7 @@ def main() -> None:
         ax.set_xlabel("Window")
         ax.set_ylabel("Well")
         out_path = output_dir / f"{prefix}_state_transition_heatmap.png"
-        fig.savefig(out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
+        save_figure(fig, out_path, dpi=int(args.dpi), facecolor="white", bbox_inches="tight")
         plt.close(fig)
         print(f"Wrote: {out_path}")
 

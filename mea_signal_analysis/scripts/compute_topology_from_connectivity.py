@@ -95,8 +95,12 @@ def parse_edge_rows(path: Path) -> List[Dict[str, str]]:
         rows = list(reader)
     if rows and "kept" in rows[0]:
         kept_rows = [row for row in rows if str(row.get("kept", "")).strip().lower() in {"1", "true", "yes"}]
-        if kept_rows:
-            return kept_rows
+        if not kept_rows:
+            print(
+                f"Warning: no edges passed the significance threshold (kept==True) in {path.name}; "
+                "emitting zero-edge topology rows instead of falling back to unthresholded edges."
+            )
+        return kept_rows
     return rows
 
 

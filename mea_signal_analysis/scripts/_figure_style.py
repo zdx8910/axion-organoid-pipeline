@@ -55,6 +55,34 @@ def save_publication(fig, output_dir, stem, dpi=600):
     return paths
 
 
+def save_figure(fig, path, **save_kwargs):
+    """Drop-in replacement for ``fig.savefig`` with optional vector siblings.
+
+    Saves ``path`` exactly as requested (byte-identical behaviour when the
+    environment variable MEA_FIG_FORMATS is unset). When ``path`` ends in
+    .png and MEA_FIG_FORMATS (comma-separated, e.g. "png,svg,pdf") names
+    additional formats, vector siblings are written next to the PNG with the
+    same save kwargs minus ``dpi``. Non-PNG targets are never expanded, so
+    scripts that already save an explicit SVG are unaffected.
+    """
+    import os
+
+    p = Path(path)
+    fig.savefig(p, **save_kwargs)
+    written = [p]
+    if p.suffix.lower() != ".png":
+        return written
+    formats = [f.strip().lower() for f in os.environ.get("MEA_FIG_FORMATS", "png").split(",")]
+    for fmt in formats:
+        if fmt in ("", "png"):
+            continue
+        vector_kwargs = {k: v for k, v in save_kwargs.items() if k != "dpi"}
+        sibling = p.with_suffix("." + fmt)
+        fig.savefig(sibling, **vector_kwargs)
+        written.append(sibling)
+    return written
+
+
 def report_text_overlaps(fig, shrink=0.10, verbose=True):
     """Smoke alarm for colliding text labels (not a full layout guarantee).
     Call at final size/DPI just before saving. Returns list of (str, str)."""
